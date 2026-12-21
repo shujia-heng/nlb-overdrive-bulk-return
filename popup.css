@@ -1,0 +1,138 @@
+body {
+  margin: 0;
+  padding: 0;
+  width: 280px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #f4f7fa;
+  color: #1a2430;
+}
+
+.card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f4c81;
+}
+
+.subtitle {
+  margin: 1px 0 0;
+  font-size: 11.5px;
+  color: #5a6a7a;
+}
+
+.status-box {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #d0dbe5;
+  font-size: 12px;
+  color: #364556;
+}
+
+.status-box.is-active {
+  background: #e9f5ec;
+  border-color: #a9d9b4;
+  color: #1e7e34;
+  font-weight: 500;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stats > div {
+  background: #ffffff;
+  border: 1px solid #d0dbe5;
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+}
+
+.stat-num {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f4c81;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #5a6a7a;
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+}
+
+.btn-primary {
+  background: #0f4c81;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: #0b3a63;
+}
+
+.btn-secondary {
+  background: #ffffff;
+  color: #1a2430;
+  border-color: #d0dbe5;
+}
+
+.btn-secondary:hover {
+  background: #e6edf4;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #4a5a6a;
+}
+
+.footer {
+  font-size: 10.5px;
+  color: #718191;
+  text-align: center;
+  padding-top: 2px;
+}

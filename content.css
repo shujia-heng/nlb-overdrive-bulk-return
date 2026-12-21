@@ -1,0 +1,369 @@
+/* NLB OverDrive Bulk Return - In-Page UI */
+
+:root {
+  --odbr-primary: #0f4c81;
+  --odbr-primary-hover: #0b3a63;
+  --odbr-danger: #c0392b;
+  --odbr-danger-hover: #a12e22;
+  --odbr-success: #1e7e34;
+  --odbr-bg: #ffffff;
+  --odbr-surface: #f4f7fa;
+  --odbr-border: #d0dbe5;
+  --odbr-text: #1a2430;
+  --odbr-muted: #5a6a7a;
+  --odbr-shadow: 0 8px 24px rgba(15, 35, 58, 0.14);
+}
+
+#odbr-toolbar {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 99990;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 320px;
+  max-width: 400px;
+  padding: 14px 16px;
+  background: var(--odbr-bg);
+  border: 1px solid var(--odbr-border);
+  border-top: 3px solid var(--odbr-primary);
+  border-radius: 12px;
+  box-shadow: var(--odbr-shadow);
+  color: var(--odbr-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+#odbr-toolbar * {
+  box-sizing: border-box;
+}
+
+.odbr-toolbar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.odbr-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--odbr-primary);
+}
+
+.odbr-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--odbr-surface);
+  border: 1px solid var(--odbr-border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--odbr-muted);
+}
+
+.odbr-icon-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--odbr-muted);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.odbr-icon-btn:hover {
+  background: var(--odbr-surface);
+  color: var(--odbr-text);
+}
+
+.odbr-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.odbr-select-all-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--odbr-text);
+  user-select: none;
+  margin: 0;
+}
+
+.odbr-select-all-label input[type="checkbox"] {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  display: inline-block !important;
+  position: static !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  accent-color: var(--odbr-primary);
+  cursor: pointer;
+}
+
+.odbr-count-text {
+  font-size: 12px;
+  color: var(--odbr-muted);
+}
+
+.odbr-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.odbr-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+  font-family: inherit;
+}
+
+.odbr-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.odbr-btn-primary {
+  flex: 1;
+  background: var(--odbr-primary);
+  color: #fff;
+}
+
+.odbr-btn-primary:hover:not(:disabled) {
+  background: var(--odbr-primary-hover);
+}
+
+.odbr-btn-danger {
+  background: var(--odbr-danger);
+  color: #fff;
+}
+
+.odbr-btn-danger:hover:not(:disabled) {
+  background: var(--odbr-danger-hover);
+}
+
+.odbr-btn-secondary {
+  background: var(--odbr-surface);
+  color: var(--odbr-text);
+  border-color: var(--odbr-border);
+}
+
+.odbr-btn-secondary:hover:not(:disabled) {
+  background: #e6edf4;
+}
+
+.odbr-progress-wrap {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.odbr-progress-wrap.is-visible {
+  display: flex;
+}
+
+.odbr-progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--odbr-surface);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.odbr-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--odbr-primary);
+  transition: width 0.25s ease;
+}
+
+.odbr-status-text {
+  font-size: 12px;
+  color: var(--odbr-muted);
+  word-break: break-word;
+}
+
+.odbr-status-text.is-success {
+  color: var(--odbr-success);
+  font-weight: 500;
+}
+
+.odbr-status-text.is-error {
+  color: var(--odbr-danger);
+  font-weight: 500;
+}
+
+/* Collapsed floating pill */
+#odbr-toolbar.is-collapsed {
+  min-width: auto;
+  padding: 10px 14px;
+  border-top: 1px solid var(--odbr-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+#odbr-toolbar.is-collapsed .odbr-body {
+  display: none;
+}
+
+.odbr-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Checkbox injected on each loan card */
+.odbr-loan-card-selected {
+  outline: 2px solid var(--odbr-primary) !important;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.odbr-checkbox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  margin-right: 8px;
+  padding: 4px 10px;
+  background: var(--odbr-surface);
+  border: 1px solid var(--odbr-border);
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--odbr-primary);
+  cursor: pointer;
+  user-select: none;
+  z-index: 5;
+  position: relative;
+}
+
+.odbr-checkbox-pill:hover {
+  background: #e6eef6;
+}
+
+.odbr-checkbox-pill input[type="checkbox"] {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  display: inline-block !important;
+  position: static !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  accent-color: var(--odbr-primary);
+  cursor: pointer;
+}
+
+.odbr-checkbox-pill.is-done {
+  background: #e9f5ec;
+  border-color: #a9d9b4;
+  color: var(--odbr-success);
+}
+
+/* Confirmation modal */
+#odbr-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(15, 25, 38, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.odbr-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--odbr-bg);
+  color: var(--odbr-text);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.25);
+}
+
+.odbr-modal h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--odbr-primary);
+}
+
+.odbr-modal p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--odbr-muted);
+}
+
+.odbr-modal-list {
+  margin: 0;
+  padding: 10px 14px 10px 28px;
+  background: var(--odbr-surface);
+  border: 1px solid var(--odbr-border);
+  border-radius: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: 13px;
+  color: var(--odbr-text);
+}
+
+.odbr-modal-list li {
+  margin-bottom: 4px;
+}
+
+.odbr-modal-list li:last-child {
+  margin-bottom: 0;
+}
+
+.odbr-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.odbr-empty-hint {
+  font-size: 12px;
+  color: var(--odbr-muted);
+  margin: 0;
+}

@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "NLB OverDrive Bulk Return",
+  "version": "1.0.2",
+  "description": "Select and return multiple borrowed books at once on the NLB OverDrive Loans page.",
+  "permissions": ["activeTab"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "NLB OverDrive Bulk Return",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://nlb.overdrive.com/account/loans*",
+        "https://*.overdrive.com/account/loans*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NLB OverDrive Bulk Return</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="card">
+      <header class="header">
+        <img src="icons/icon48.png" alt="" class="logo" />
+        <div>
+          <h1>NLB Bulk Return</h1>
+          <p class="subtitle">OverDrive Loans Helper</p>
+        </div>
+      </header>
+
+      <div id="status-box" class="status-box">
+        Checking active tab…
+      </div>
+
+      <div id="loans-controls" class="controls" hidden>
+        <div class="stats">
+          <div>
+            <span id="stat-total" class="stat-num">0</span>
+            <span class="stat-label">Returnable</span>
+          </div>
+          <div>
+            <span id="stat-selected" class="stat-num">0</span>
+            <span class="stat-label">Selected</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-select-all" class="btn btn-secondary">Select all</button>
+          <button id="btn-deselect-all" class="btn btn-secondary">Clear</button>
+        </div>
+        <button id="btn-show-panel" class="btn btn-primary">Show Bulk Return Panel</button>
+      </div>
+
+      <div id="other-controls" class="controls" hidden>
+        <p class="hint">
+          Open your NLB OverDrive Loans page to select and return multiple books at once.
+        </p>
+        <button id="btn-open-loans" class="btn btn-primary">Open NLB OverDrive Loans</button>
+      </div>
+
+      <footer class="footer">
+        Runs locally in your browser. No data leaves your device.
+      </footer>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
