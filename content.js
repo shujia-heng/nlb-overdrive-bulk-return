@@ -577,7 +577,7 @@
         );
         if (exact) return { dialog, button: exact };
       }
-      await sleep(150);
+      await sleep(40);
     }
     return null;
   }
@@ -598,12 +598,12 @@
       });
       if (closeBtn) {
         closeBtn.click();
-        await sleep(300);
+        await sleep(80);
       }
     }
   }
 
-  async function waitForAllModalsClosed(timeoutMs = 5000) {
+  async function waitForAllModalsClosed(timeoutMs = 3000) {
     const start = Date.now();
     while (Date.now() - start < timeoutMs) {
       const openDialogs = getVisibleDialogs();
@@ -613,7 +613,7 @@
       if (openDialogs.length === 0 && overlays.length === 0) {
         return true;
       }
-      await sleep(150);
+      await sleep(50);
     }
     return false;
   }
@@ -623,6 +623,8 @@
    */
   async function waitForReturnCompletion(target, entry, dialog, timeoutMs = 10000) {
     const start = Date.now();
+    let lastFullScan = start;
+
     while (Date.now() - start < timeoutMs) {
       const dialogClosed = !dialog || !dialog.isConnected || !isVisible(dialog);
       const oldButtonGone = !entry.button.isConnected || !isVisible(entry.button);
@@ -631,39 +633,42 @@
         if (!dialogClosed) {
           await dismissPostReturnModal();
         }
-        await sleep(250);
         scanLoans();
         if (!findLiveEntryByTarget(target)) {
-          await waitForAllModalsClosed(2500);
+          await waitForAllModalsClosed(1500);
           return true;
         }
       }
 
       // Periodically re-scan in case OverDrive replaced the DOM node while removing the item
-      if (Date.now() - start > 1000 && (Date.now() - start) % 1000 < 250) {
+      const now = Date.now();
+      if (now - lastFullScan >= 500) {
+        lastFullScan = now;
         scanLoans();
         if (!findLiveEntryByTarget(target)) {
           await dismissPostReturnModal();
-          await waitForAllModalsClosed(2500);
+          await waitForAllModalsClosed(1500);
           return true;
         }
       }
 
-      await sleep(200);
+      await sleep(60);
     }
 
     await dismissPostReturnModal();
-    await waitForAllModalsClosed(2000);
+    await waitForAllModalsClosed(1500);
     scanLoans();
     return !findLiveEntryByTarget(target);
   }
 
   /* -------------------- Batch processor -------------------- */
 
-  async function attemptReturnSingle(target, batch) {
+  async function attemptReturnSingle(target) {
     // Ensure no lingering modal/overlay from the previous book is blocking clicks
-    await dismissPostReturnModal();
-    await waitForAllModalsClosed(3000);
+    if (getVisibleDialogs().length > 0) {
+      await dismissPostReturnModal();
+      await waitForAllModalsClosed(2000);
+    }
 
     scanLoans();
     const entry = findLiveEntryByTarget(target);
@@ -672,24 +677,21 @@
       return { ok: true, alreadyGone: true };
     }
 
-    entry.button.scrollIntoView({ behavior: "smooth", block: "center" });
-    await sleep(250);
+    entry.button.scrollIntoView({ behavior: "auto", block: "nearest" });
+    await sleep(30);
     entry.button.click();
 
     const modalResult = await waitForConfirmButton(4500);
     if (modalResult) {
-      await sleep(200);
+      await sleep(40);
       modalResult.button.click();
       await waitForReturnCompletion(target, entry, modalResult.dialog, 10000);
     } else {
       // Some OverDrive views return directly without a confirmation modal
-      await waitForReturnCompletion(target, entry, null, 4000);
+      await waitForReturnCompletion(target, entry, null, 3500);
     }
 
-    await dismissPostReturnModal();
-    await waitForAllModalsClosed(2500);
     scanLoans();
-
     const stillThere = Boolean(findLiveEntryByTarget(target));
     return {
       ok: !stillThere,
@@ -726,7 +728,7 @@
       saveBatch(batch);
 
       try {
-        const result = await attemptReturnSingle(target, batch);
+        const result = await attemptReturnSingle(target);
         batch.inFlight = null;
 
         if (result.ok) {
@@ -749,12 +751,14 @@
         saveBatch(batch);
       }
 
-      await sleep(750);
+      if (batch.remaining.length > 0) {
+        await sleep(150);
+      }
     }
 
     // Automatic single retry pass for any books that are STILL on the page
     if (!state.cancelRequested && !batch.retried && batch.failed.length > 0) {
-      await sleep(1200);
+      await sleep(500);
       scanLoans();
       const stillPresentTargets = batch.failed.filter((f) =>
         Boolean(findLiveEntryByTarget(f))
@@ -850,19 +854,18 @@
     // Wait for OverDrive's loans list to finish rendering on the reloaded page
     const waitStart = Date.now();
     const expectedRemaining = batch.remaining.length;
-    while (Date.now() - waitStart < 5000) {
+    while (Date.now() - waitStart < 4000) {
       scanLoans();
       if (getActiveEntries().length > 0) {
-        // Give the page a short extra moment to finish rendering all cards
-        await sleep(450);
+        await sleep(150);
         scanLoans();
         break;
       }
       // If there are no remaining books expected (we just returned the last book), wait shorter
-      if (expectedRemaining === 0 && Date.now() - waitStart > 1500) {
+      if (expectedRemaining === 0 && Date.now() - waitStart > 800) {
         break;
       }
-      await sleep(250);
+      await sleep(80);
     }
 
     // Resolve the book that was in-flight when the page reloaded
