@@ -565,17 +565,32 @@
     );
   }
 
-  async function waitForConfirmButton(timeoutMs = 4500) {
+  async function waitForReturnDialog(timeoutMs = 4500) {
     const start = Date.now();
     while (Date.now() - start < timeoutMs) {
       for (const dialog of getVisibleDialogs()) {
         const btns = Array.from(dialog.querySelectorAll('button, a, [role="button"]')).filter(
           (b) => isVisible(b)
         );
-        const exact = btns.find((b) =>
+        const confirmBtn = btns.find((b) =>
           RETURN_CONFIRM_REGEX.test(normalizeText(b.textContent))
         );
-        if (exact) return { dialog, button: exact };
+        if (confirmBtn) {
+          return { type: "confirm", dialog, button: confirmBtn };
+        }
+
+        const dialogText = normalizeText(dialog.textContent);
+        const okBtn = btns.find((b) =>
+          DISMISS_MODAL_REGEX.test(normalizeText(b.textContent))
+        );
+        if (okBtn || /returned successfully/i.test(dialogText)) {
+          const fallbackClose = btns.find((b) => {
+            const txt = normalizeText(b.textContent);
+            const aria = normalizeText(b.getAttribute("aria-label"));
+            return txt === "×" || /^close\b/i.test(aria);
+          });
+          return { type: "success", dialog, button: okBtn || fallbackClose || null };
+        }
       }
       await sleep(40);
     }
@@ -583,24 +598,36 @@
   }
 
   async function dismissPostReturnModal() {
+    let dismissed = false;
     for (const dialog of getVisibleDialogs()) {
       const btns = Array.from(dialog.querySelectorAll('button, a, [role="button"]')).filter(
         (b) => isVisible(b)
       );
-      const closeBtn = btns.find((b) => {
+
+      // Do not dismiss a dialog that is still asking for return confirmation
+      const hasConfirmBtn = btns.some((b) =>
+        RETURN_CONFIRM_REGEX.test(normalizeText(b.textContent))
+      );
+      if (hasConfirmBtn) continue;
+
+      // Prefer explicit OK / Done / Close button
+      const okBtn = btns.find((b) =>
+        DISMISS_MODAL_REGEX.test(normalizeText(b.textContent))
+      );
+      const fallbackCloseBtn = btns.find((b) => {
         const txt = normalizeText(b.textContent);
         const aria = normalizeText(b.getAttribute("aria-label"));
-        return (
-          DISMISS_MODAL_REGEX.test(txt) ||
-          txt === "×" ||
-          /^close\b/i.test(aria)
-        );
+        return txt === "×" || /^close\b/i.test(aria);
       });
-      if (closeBtn) {
-        closeBtn.click();
-        await sleep(80);
+
+      const targetBtn = okBtn || fallbackCloseBtn;
+      if (targetBtn) {
+        targetBtn.click();
+        dismissed = true;
+        await sleep(60);
       }
     }
+    return dismissed;
   }
 
   async function waitForAllModalsClosed(timeoutMs = 3000) {
@@ -620,21 +647,21 @@
 
   /**
    * Waits until the target book is no longer listed AND any modal has closed.
+   * Immediately clicks "OK" on OverDrive's "<Title> returned successfully." popup as soon as it appears.
    */
   async function waitForReturnCompletion(target, entry, dialog, timeoutMs = 10000) {
     const start = Date.now();
     let lastFullScan = start;
 
     while (Date.now() - start < timeoutMs) {
-      const dialogClosed = !dialog || !dialog.isConnected || !isVisible(dialog);
-      const oldButtonGone = !entry.button.isConnected || !isVisible(entry.button);
+      // Immediately dismiss the "<Title> returned successfully. [OK]" popup as soon as it appears
+      await dismissPostReturnModal();
 
+      const oldButtonGone = !entry.button.isConnected || !isVisible(entry.button);
       if (oldButtonGone) {
-        if (!dialogClosed) {
-          await dismissPostReturnModal();
-        }
         scanLoans();
         if (!findLiveEntryByTarget(target)) {
+          await dismissPostReturnModal();
           await waitForAllModalsClosed(1500);
           return true;
         }
@@ -642,7 +669,7 @@
 
       // Periodically re-scan in case OverDrive replaced the DOM node while removing the item
       const now = Date.now();
-      if (now - lastFullScan >= 500) {
+      if (now - lastFullScan >= 400) {
         lastFullScan = now;
         scanLoans();
         if (!findLiveEntryByTarget(target)) {
@@ -652,7 +679,7 @@
         }
       }
 
-      await sleep(60);
+      await sleep(50);
     }
 
     await dismissPostReturnModal();
@@ -681,13 +708,18 @@
     await sleep(30);
     entry.button.click();
 
-    const modalResult = await waitForConfirmButton(4500);
-    if (modalResult) {
+    const modalResult = await waitForReturnDialog(4500);
+    if (modalResult && modalResult.type === "confirm") {
       await sleep(40);
       modalResult.button.click();
       await waitForReturnCompletion(target, entry, modalResult.dialog, 10000);
+    } else if (modalResult && modalResult.type === "success") {
+      if (modalResult.button) {
+        modalResult.button.click();
+      }
+      await waitForReturnCompletion(target, entry, modalResult.dialog, 4000);
     } else {
-      // Some OverDrive views return directly without a confirmation modal
+      // Returned directly without any modal
       await waitForReturnCompletion(target, entry, null, 3500);
     }
 
